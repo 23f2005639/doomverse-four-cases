@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Four Cases: a website with fourteen questions of web, crypto, forensics and OSINT. It needs Python 3.8 or newer and nothing else: no internet,
+"""Four Cases: a website with fifteen questions of web, crypto, forensics and OSINT. It needs Python 3.8 or newer and nothing else: no internet,
 no installation.
 
     python3 start.py                 start it, on port 8080
@@ -320,7 +320,7 @@ def addresses():
 
 
 if __name__ == "__main__":
-    ask = argparse.ArgumentParser(description="Fourteen questions of web, crypto, forensics and OSINT, for a class.")
+    ask = argparse.ArgumentParser(description="Fifteen questions of web, crypto, forensics and OSINT, for a class.")
     ask.add_argument("--port", type=int, default=8080)
     ask.add_argument("--address", help="the address of this computer in the Wi-Fi, if the guess is wrong")
     ask = ask.parse_args()

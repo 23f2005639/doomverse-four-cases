@@ -11,7 +11,7 @@ async function check(answer) {  // hand in an answer
 function win(html) {
   $("#won").innerHTML = html;
   $(`.dots a[href="/${slug}"]`)?.classList.add("done");
-  $("#won").scrollIntoView({ block: "center", behavior: "smooth" });
+  if (slug !== "rsa") $("#won").scrollIntoView({ block: "center", behavior: "smooth" });  // RSA: stay at the calculation, that is the lesson
 }
 $("#answer-form")?.addEventListener("submit", e => { e.preventDefault(); check(e.target.answer.value); });
 
@@ -75,6 +75,25 @@ if (dial) {
   const inner = $("#inner"); inner.style.transformOrigin = "0 0";
   dial.oninput = turn; $("#less").onclick = () => { dial.value = (+dial.value + 25) % 26; turn(); }; $("#more").onclick = () => { dial.value = (+dial.value + 1) % 26; turn(); };
   $("#read").onclick = () => check($("#opened").textContent); turn();
+}
+
+// RSA with small numbers: the public key locks, and whoever splits n can make the private key
+const prime = $("#prime");
+if (prime) {
+  const n = +prime.dataset.n, e = +prime.dataset.e, power = (m, k) => { let r = 1; while (k--) r = r * m % n; return r; };
+  $("#letter").oninput = ev => {
+    const codes = [...ev.target.value].map(c => c.charCodeAt(0)).filter(c => c > 31 && c < 127);
+    $("#numbers").textContent = codes.join(" ") || "\u00a0"; $("#locked").textContent = codes.map(c => power(c, e)).join(" ") || "\u00a0";
+  };
+  prime.oninput = () => {
+    const p = +prime.value.replace(/\D/g, ""), q = Math.floor(n / p), rest = n % p, said = $("#split"), open = $("#letter-open"); said.hidden = !p; open.hidden = true;
+    if (!p) return;
+    if (p === 1 || p >= n) return said.textContent = `${p} doesn’t help. Try the small primes: 2, 3, 5, 7, …`;
+    if (rest) return said.textContent = `${n} / ${p} = ${q}, and ${rest} left over. Not this one.`;
+    const phi = (p - 1) * (q - 1); let d = 1; while (d * e % phi !== 1) d++;
+    said.innerHTML = `${n} / ${p} = ${q}, nothing left over. <b>${n} = ${p} × ${q}</b><br>(${p} - 1) × (${q} - 1) = ${phi}<br>${e} × ${d} = ${e * d}, and that is one more than ${phi === e * d - 1 ? phi : `a multiple of ${phi}`}.<br><b>Doom’s private key: ${d}</b>`;
+    open.textContent = $("#caught").textContent.trim().split(/\s+/).map(c => String.fromCharCode(power(+c, d))).join(""); open.hidden = false; check(open.textContent);
+  };
 }
 
 // guess and compare

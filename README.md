@@ -1,6 +1,6 @@
 # Four Cases
 
-Fourteen hacking questions for beginners: **web, crypto, forensics and OSINT**. Pick the ones you like, show them with your slides, and everybody tries them on their own phone or laptop. No login, no internet, nothing to install.
+Fifteen hacking questions for beginners: **web, crypto, forensics and OSINT**. Pick the ones you like, show them with your slides, and everybody tries them on their own phone or laptop. No login, no internet, nothing to install.
 
 ![The home page. Every solved exercise brings back a piece of Doom's mask.](readme.webp)
 
@@ -48,6 +48,7 @@ On your teacher page, **Show the solution to everybody** puts it on every screen
 | Web | The helmet shop | Trusting the browser |
 | Crypto | Which one is it? | Encoding, cipher or hash |
 | Crypto | The shift Doom forgot | Caesar cipher |
+| Crypto | The open lock | RSA: a public key, a private key, and why `n` must be huge |
 | Crypto | Guess and compare | Hash cracking |
 | Forensics | The Doombot’s brain | Text inside a program: `file`, `strings`, `grep` |
 | Forensics | After the end | Text hidden behind a picture |

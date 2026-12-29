@@ -237,6 +237,24 @@ def shift(r):
 <pre class="pager out" id="opened"></pre><p><button class="btn" type="button" id="read">I can read it</button></p><p class="said" data-reply hidden></p>""", False
 
 
+N, E = 187, 7  # Doom's public key: 11 times 17, so small on purpose
+REAL_N = ("21555993850849750576625552003259877146550509907970273858822714867794167934961977516949697137621588848417644272189145252737107379979645723569"
+          "64382136496557816180519898971006390118745669791655995871460899074592094397037859224273577574070853625865239256503527158180568019941684218415"
+          "55889022668322670594993650574338988414546558810233884691661037310974716497365512164607617528455534340899544735375072476172387390705699334823"
+          "97384322142636352338489275201927670266803466636958015464650990939519787391159641569603417966650759339913841757811704240343327031460332891043"
+          "607230739839431452830213541470164608724798445465066213837")
+
+
+def rsa(r):
+    locked = " ".join(str(pow(ord(c), E, N)) for c in BY["rsa"]["answer"])
+    return f"""<h2>Lock a letter for Doom</h2><div class="line"><label>Your letter <input id="letter" maxlength="24" placeholder="write your name" {FIELD}></label></div>
+<p class="small">Each letter as a number (a = 97, b = 98, …)</p><pre class="hash" id="numbers">&nbsp;</pre><p class="small">Locked with the public key: number<sup>{E}</sup>, divided by {N}. This is what is left over:</p><pre class="hash" id="locked">&nbsp;</pre>
+<h2>The letter you caught</h2><pre class="pager" id="caught">{locked}</pre>
+<div class="line"><label>Split Doom’s {N}. Divide it by <input id="prime" inputmode="numeric" maxlength="4" data-n="{N}" data-e="{E}" {FIELD}></label></div><p class="said" id="split" hidden></p><pre class="pager out" id="letter-open" hidden></pre>
+<details class="code"><summary>See a real public key</summary><pre>{REAL_N}</pre><p>This one has 617 digits, and websites use keys like it every day. In 2020, researchers split one with 250 digits, a record then. One processor core would need about 2,700 years for it.</p></details>""" \
+        + code("locked = letter ** 7 % 187       # 7 and 187: everybody may know them\nletter = locked ** 23 % 187      # 23: only Doom") + '<p class="said" data-reply hidden></p>', False
+
+
 WORDS = "latveria valeria kristoff boris zorba doombot victor".split()
 
 
@@ -264,10 +282,10 @@ def web(r):
     return f"""{answer_box("Who?" if r.path == "/words" else "Name of the place")}<section class="frame"><p><button type="button" id="back" aria-label="Back">←</button><span id="at">doomscry.lv</span></p><iframe src="/net" title="The small internet of Latveria" id="net"></iframe></section>""", False
 
 
-ROOMS = {"vault": vault, "census": census, "herald": herald, "login": login, "middleman": middleman, "oracle": oracle, "shop": shop, "which": which, "shift": shift, "guess": guess,
+ROOMS = {"vault": vault, "census": census, "herald": herald, "login": login, "middleman": middleman, "oracle": oracle, "shop": shop, "which": which, "shift": shift, "rsa": rsa, "guess": guess,
          "brain": linux, "portrait": linux, "words": web, "photo": web}
 WIN = {"vault": "You read Doom’s scroll by changing one number.", "census": "Your quote closed his, and <code>--</code> hid the rest of his question.", "herald": "Your name went into the page as code, and your browser ran it.",
        "login": "You wrote Doom’s secret link yourself.", "middleman": "The website said no. Your browser said yes, and it was yours.", "oracle": "It can’t tell its orders from your words.", "shop": "The shop believed your browser.",
-       "which": "Encoding, cipher, hash, encoding.", "shift": "Turn 11, and the guards have no secrets.", "guess": "Same word, same fingerprint. That is how passwords are cracked.", "brain": "A program can’t hide its words.",
+       "which": "Encoding, cipher, hash, encoding.", "shift": "Turn 11, and the guards have no secrets.", "rsa": "You split 187. Now his private key is yours too.", "guess": "Same word, same fingerprint. That is how passwords are cracked.", "brain": "A program can’t hide its words.",
        "portrait": "It stood behind the end of the picture.", "words": "Jana Holt. The quotes made it one page.", "photo": "He told nobody. His photo did."}
 assert set(ROOMS) == set(WIN) == set(BY)

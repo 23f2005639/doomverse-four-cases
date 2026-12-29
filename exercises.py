@@ -1,4 +1,4 @@
-"""Four topics, fourteen questions. Everything the website and the teacher's page say about an exercise is here.
+"""Four topics, fifteen questions. Everything the website and the teacher's page say about an exercise is here.
 
 Each exercise:
   slug       its address on the website
@@ -98,6 +98,16 @@ EXERCISES = [
      "steps": ["Turn the wheel slowly and read the first word.", "At turn **11** the first word is `the`.", "The message: `the throne room is cold tonight`. Press **I can read it**."],
      "fix": "Use a cipher with a huge number of keys. Today that is AES, and it is on every phone.",
      "answer": "the throne room is cold tonight", "near": {}},
+
+    {"slug": "rsa", "topic": "crypto", "title": "The open lock", "kind": "RSA", "academy": "",
+     "ask": "Doom’s **public key** hangs on the castle gate: `n = 187`, `e = 7`. With it, anybody can lock a letter for him. Only his **private key** opens it. You caught a locked letter. Open it.",
+     "try_": "Write your name in the first box. That is how everybody locks a letter for Doom. Now only Doom can open it. Not even you can.",
+     "hint": "`187` is two prime numbers, multiplied. Whoever finds them can make the private key. Divide by 2, 3, 5, 7, 11, 13, … until nothing is left over.",
+     "steps": ["Write a word into the first box: the **public key** locks it. Everybody may have this key.", "`187` is two secret primes, multiplied. Try to divide it: by `2`, `3`, `5`, `7` something is left over.",
+               "`187 / 11 = 17`, and nothing is left over. The two primes are `11` and `17`.", "Now make the **private key**: `(11 - 1) × (17 - 1) = 160`, and `7 × 23 = 161`, one more than 160. So the private key is `23`.",
+               "The page opens the letter with `23`: *doom is afraid of geese*."],
+     "fix": "Real keys use two primes with about 300 digits each. To multiply them is easy. To split the result again, all computers of the world together are too slow today.",
+     "answer": "doom is afraid of geese", "near": {}},
 
     {"slug": "guess", "topic": "crypto", "title": "Guess and compare", "kind": "Hash cracking", "academy": "Crypto 14",
      "ask": "Doom’s tablet doesn’t keep his password, only its MD5 **hash**. A spy saw him type one of seven words. Which one?",
