@@ -26,9 +26,9 @@ import terminal
 from exercises import BY, EXERCISES, TOPICS
 
 HERE = Path(__file__).parent
-TYPES = {".css": "text/css", ".js": "text/javascript", ".webp": "image/webp", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".txt": "text/plain"}
+TYPES = {".png": "image/png", ".css": "text/css", ".js": "text/javascript", ".webp": "image/webp", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".txt": "text/plain"}
 STATIC = {f"/static/{p.name}": (p.read_bytes(), TYPES.get(p.suffix, "application/octet-stream")) for p in (HERE / "static").iterdir()}
-STATIC.update({f"/files/{n}": (d, "application/octet-stream") for n, d in terminal.FILES.items()})
+STATIC.update({f"/files/{n}": (d, TYPES.get(Path(n).suffix, "application/octet-stream")) for n, d in terminal.FILES.items()})
 LOCK = threading.Lock()
 VISITORS = {}  # cookie -> what the website remembers about one visitor, until it stops
 SHOWN = set()  # the exercises whose steps the teacher has shown to everybody

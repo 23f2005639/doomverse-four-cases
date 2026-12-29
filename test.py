@@ -84,6 +84,7 @@ test("the middleman’s login always says no", json.loads(a.ask("/api/login", js
 run = lambda line: json.loads(a.ask("/api/run", js={"line": line})[1])
 test("the terminal finds both secrets", "strings_reads" in run("strings brain.bin | grep order")["out"] and "after_the_end" in run("strings portrait-of-doom.png | tail -2")["out"] and run("view portrait-of-doom.png")["picture"] == "/files/portrait-of-doom.png")
 test("the terminal runs nothing real", "root:" not in run("cat /etc/passwd")["out"] and "No such file" in run("cat ../start.py")["out"] and "not found" in run("python3 -c 1; id")["out"])
+test("the portrait is shown as a picture on its page", "<img src=\"/files/portrait-of-doom.png\"" in a.ask("/portrait")[1] and start.STATIC["/files/portrait-of-doom.png"][1] == "image/png" and "class=\"proof\"" not in a.ask("/brain")[1])
 test("search: many pages without quotes, one with", int(re.search(r"(\d+) page", a.ask("/net?q=" + quote("sings in the wind"))[1]).group(1)) > 10 and ">1 page<" in a.ask("/net?q=" + quote('"sings in the wind"'))[1])
 test("Pavel’s photo says where it was taken", "The Copper Kettle" in a.ask("/net/glimpse/0")[1])
 

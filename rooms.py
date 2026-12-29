@@ -253,7 +253,9 @@ def answer_box(label):
 
 def linux(r):
     down = " · ".join(f'<a href="/files/{n}" download>{n}</a>' for n in FILES)
-    return f"""<section class="term" id="term"><div id="screen" role="log" aria-live="polite"><p class="dim">Type a command and press Enter. <b>help</b> shows what works here.</p></div>
+    picture = """<figure class="proof"><a href="/files/portrait-of-doom.png" target="_blank"><img src="/files/portrait-of-doom.png" alt="A portrait: Doom in his mask and green cloak, in a room with wooden walls"></a>
+<figcaption><b>portrait-of-doom.png</b><br>Your browser shows it like any other picture. Nothing looks wrong. <a href="/files/portrait-of-doom.png" target="_blank">Open the picture alone</a></figcaption></figure>""" if r.path == "/portrait" else ""
+    return f"""{picture}<section class="term" id="term"><div id="screen" role="log" aria-live="polite"><p class="dim">Type a command and press Enter. <b>help</b> shows what works here.</p></div>
 <form id="prompt"><label for="cmd">visitor@castle:~$</label><input id="cmd" {FIELD} maxlength="300" enterkeyhint="send"></form></section>{answer_box("The secret words")}
 <p class="small">You have Linux or a Mac? Take the real files: {down}</p>""", False
 
