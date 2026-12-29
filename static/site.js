@@ -11,7 +11,7 @@ async function check(answer) {  // hand in an answer
 function win(html) {
   $("#won").innerHTML = html;
   $(`.dots a[href="/${slug}"]`)?.classList.add("done");
-  if (slug !== "rsa") $("#won").scrollIntoView({ block: "center", behavior: "smooth" });  // RSA: stay at the calculation, that is the lesson
+  $(slug === "rsa" ? "#split" : "#won").scrollIntoView({ block: "center", behavior: "smooth" });  // RSA: the calculation is the lesson
 }
 $("#answer-form")?.addEventListener("submit", e => { e.preventDefault(); check(e.target.answer.value); });
 
