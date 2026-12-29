@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Four Cases: the website for one hour of web, crypto, forensics and OSINT. It needs Python 3.8 or newer and nothing else: no internet,
+"""Four Cases: a website with fourteen questions of web, crypto, forensics and OSINT. It needs Python 3.8 or newer and nothing else: no internet,
 no installation.
 
     python3 start.py                 start it, on port 8080
@@ -23,13 +23,12 @@ from urllib.parse import parse_qsl, unquote, urlsplit
 import internet
 import rooms
 import terminal
-from exercises import BY, CLOSING, EXERCISES, OPENING, TOPICS, plan
+from exercises import BY, EXERCISES, TOPICS
 
 HERE = Path(__file__).parent
 TYPES = {".css": "text/css", ".js": "text/javascript", ".webp": "image/webp", ".woff2": "font/woff2", ".svg": "image/svg+xml", ".txt": "text/plain"}
 STATIC = {f"/static/{p.name}": (p.read_bytes(), TYPES.get(p.suffix, "application/octet-stream")) for p in (HERE / "static").iterdir()}
 STATIC.update({f"/files/{n}": (d, "application/octet-stream") for n, d in terminal.FILES.items()})
-CORE = [e for e in EXERCISES if e["minutes"]]
 LOCK = threading.Lock()
 VISITORS = {}  # cookie -> what the website remembers about one visitor, until it stops
 SHOWN = set()  # the exercises whose steps the teacher has shown to everybody
@@ -84,7 +83,7 @@ def marks(text):
 def frame(title, body, r, cls="", slug=""):
     solved = r.me["solved"]
     nav = "".join(f'<li{" class=now" if slug and BY[slug]["topic"] == t else ""}><span>{TOPICS[t][0]}</span>' + "".join(
-        f'<a href="/{e["slug"]}" class="{"done " if e["slug"] in solved else ""}{"now " if e["slug"] == slug else ""}{"extra" if not e["minutes"] else ""}" title="{esc(e["title"])}"><i>{esc(e["title"])}</i></a>'
+        f'<a href="/{e["slug"]}" class="{"done " if e["slug"] in solved else ""}{"now" if e["slug"] == slug else ""}" title="{esc(e["title"])}"><i>{esc(e["title"])}</i></a>'
         for e in EXERCISES if e["topic"] == t) + "</li>" for t in TOPICS)
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>{esc(title)} · Four Cases</title>
 <link rel="icon" href="/static/medal-web.webp"><link rel="stylesheet" href="/static/site.css"><script src="/static/site.js" defer></script></head><body class="{cls}" data-slug="{slug}">
@@ -97,12 +96,12 @@ def home(r):
     solved = r.me["solved"]
     n = min(12, sum(e["slug"] in solved for e in EXERCISES))
     rows = ""
-    for t, (name, line, _) in TOPICS.items():
-        items = "".join(f'<li{" class=done" if e["slug"] in solved else ""}><a href="/{e["slug"]}">{esc(e["title"])}</a> <span>{esc(e["kind"])}</span>{"" if e["minutes"] else " <em>for the fast ones</em>"}</li>' for e in EXERCISES if e["topic"] == t)
+    for t, (name, line) in TOPICS.items():
+        items = "".join(f'<li{" class=done" if e["slug"] in solved else ""}><a href="/{e["slug"]}">{esc(e["title"])}</a> <span>{esc(e["kind"])}</span></li>' for e in EXERCISES if e["topic"] == t)
         rows += f'<section class="case"><img src="/static/medal-{t}.webp" alt="" width="104" height="104"><div><h2>{name}</h2><p>{esc(line)}</p></div><ol>{items}</ol></section>'
     words = ["Doom’s mask is broken. Every exercise you solve brings back a piece.", "He is looking for the rest of his face.", "He can almost see you.", "The mask is whole. He knows your name now."]
-    first = next((e["slug"] for e in EXERCISES if e["minutes"] and e["slug"] not in solved), "vault")
-    return frame("One hour", f"""<section class="hero"><img class="mask" src="/static/mask-{n}.webp" alt="Doom’s mask, {n} of 12 pieces"><div><h1>Four cases.<br>One hour.</h1>
+    first = next((e["slug"] for e in EXERCISES if e["slug"] not in solved), "vault")
+    return frame("Doomstadt", f"""<section class="hero"><img class="mask" src="/static/mask-{n}.webp" alt="Doom’s mask, {n} of 12 pieces"><div><h1>Four cases.<br>Your turn.</h1>
 <p class="lede">Web, crypto, forensics, OSINT. In each one, somebody found what should have stayed hidden. Now you do it.</p><p><a class="btn" href="/{first}">{"Begin" if not solved else "Go on"}</a></p>
 <p class="small">{words[0 if n < 4 else 1 if n < 8 else 2 if n < 12 else 3]}</p></div></section><div class="cases">{rows}</div>""", r, "home")
 
@@ -113,14 +112,12 @@ def lesson(slug, r):
     if done:
         r.solve(slug)
     group = [x for x in EXERCISES if x["topic"] == e["topic"]]
-    line = CORE if e["minutes"] else EXERCISES
-    at = line.index(e)
-    after = line[at + 1] if at + 1 < len(line) else None
-    before = line[at - 1] if at else None
-    links = (f'<a href="/{before["slug"]}">← {esc(before["title"])}</a>' if before else "<span></span>") + (f'<a href="/{after["slug"]}">{esc(after["title"])} →</a>' if after else '<a href="/">That was the hour. Look at the mask →</a>')
+    at = EXERCISES.index(e)
+    before, after = EXERCISES[at - 1] if at else None, EXERCISES[at + 1] if at + 1 < len(EXERCISES) else None
+    links = (f'<a href="/{before["slug"]}">← {esc(before["title"])}</a>' if before else "<span></span>") + (f'<a href="/{after["slug"]}">{esc(after["title"])} →</a>' if after else '<a href="/">That was the last one. Look at the mask →</a>')
     letter = f"""<aside class="letter"><p>{marks(e["ask"])}</p><p><b>Try this first.</b> {marks(e["try_"])}</p>
 <details><summary>Give me a hint</summary><p>{marks(e["hint"])}</p></details><div id="steps" hidden></div><p class="count" id="count" hidden></p></aside>"""
-    return frame(e["title"], f"""<p class="where">{TOPICS[e["topic"]][0]}, {group.index(e) + 1} of {len(group)}{"" if e["minutes"] else ", for the fast ones"}</p><h1>{esc(e["title"])}</h1><div id="won">{won(slug) if done else ""}</div>
+    return frame(e["title"], f"""<p class="where">{TOPICS[e["topic"]][0]}, {group.index(e) + 1} of {len(group)}</p><h1>{esc(e["title"])}</h1><div id="won">{won(slug) if done else ""}</div>
 <div class="two">{letter}<div class="room">{room}</div></div><nav class="next">{links}</nav>""", r, "lesson", slug)
 
 
@@ -143,27 +140,22 @@ def join(r):
 
 
 def teacher(r):
+    """All the questions with their solutions, closed until the teacher opens one."""
     solved, here = counts()
-    out, was = "", ""
-    when = {slug: (a, b) for slug, a, b in plan()}
-    for e in EXERCISES:
-        s, topic = e["slug"], e["topic"]
-        if topic != was:
-            out += f'<section class="story"><h2>{TOPICS[topic][0]}</h2><p><b>Open with:</b> {esc(TOPICS[topic][2])}</p></section>'
-            was = topic
-        a, b = when.get(s, ("", ""))
-        same = f' Also in the Academy: {e["academy"]}.' if e["academy"] else ""
-        out += f"""<section class="plan" id="{s}" data-from="{a}" data-to="{b}"><header><b>{f"{a} to {b} min" if e["minutes"] else "extra"}</b><h3><a href="/{s}" target="class">{esc(e["title"])}</a></h3><span>{esc(e["kind"])}</span><span><b data-solved="{s}">{solved[s]}</b> solved it</span></header>
-<p><b>Say:</b> {marks(e["say"])}</p>{steps(s)}{f"<p><b>The repair:</b> {marks(e['fix'])}</p>" if e["fix"] else ""}<p class="small">Their task: {marks(e["ask"])}{same}</p>
-<button class="btn dark" type="button" data-show="{s}" aria-pressed="{"true" if s in SHOWN else "false"}">{"Hide the steps again" if s in SHOWN else "Show the steps to everybody"}</button></section>"""
-    end = when["photo"][1]
+    out = ""
+    for t, (name, _) in TOPICS.items():
+        out += f"<h2>{name}</h2>"
+        for e in EXERCISES:
+            if e["topic"] != t:
+                continue
+            s = e["slug"]
+            same = f'<p class="small">Also in the Academy: {e["academy"]}.</p>' if e["academy"] else ""
+            out += f"""<details class="question" id="{s}"><summary><b>{esc(e["title"])}</b> <span>{esc(e["kind"])}</span> <span class="n"><b data-solved="{s}">{solved[s]}</b> solved it</span></summary>
+<p>{marks(e["ask"])}</p><p><a href="/{s}" target="class">Open the question</a></p><h3>Solution</h3>{steps(s)}<p><b>The repair:</b> {marks(e["fix"])}</p>{same}
+<button class="btn dark" type="button" data-show="{s}" aria-pressed="{"true" if s in SHOWN else "false"}">{"Hide the solution again" if s in SHOWN else "Show the solution to everybody"}</button></details>"""
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teacher · Four Cases</title><link rel="stylesheet" href="/static/site.css"><script src="/static/site.js" defer></script></head>
-<body class="teacher"><header class="clock"><p><b id="minute">Not started</b> <span id="should"></span></p><p><b id="here">{here}</b> here now</p><button class="btn" type="button" id="start">Start the hour</button></header><main><h1>Your hour</h1>
-<p class="lede">Only you see this page. Keep it on your phone, and show the normal website on the projector. All the solutions are here.</p>
-<section class="story"><h2>Before they come</h2><p>Put <a href="/join" target="class">the page with the QR code</a> on the projector. Then, for each exercise: tell it, let them try, and after half of the time show it on the big screen yourself. “Show the steps to everybody” puts the solution on every screen, for those who are stuck.</p></section>
-<section class="plan" data-from="0" data-to="{OPENING}"><header><b>0 to {OPENING} min</b><h3>The opening</h3></header><p><b>Say:</b> Four true stories. In each one, somebody looked longer than the others at something that everybody had in front of them. One rule: with permission this is a job, without permission it is a crime. This website gives you permission. Our college website does not.</p></section>
-{out}<section class="plan" data-from="{end}" data-to="{end + CLOSING}"><header><b>{end} to {end + CLOSING} min</b><h3>The closing</h3></header><p><b>Say:</b> What do you do first? A strange file: <code>file</code>. A text of nonsense: encoding, cipher or hash? A number in an address: change it. A photo: photo info. You know the first move now, in all four. The rest is in the Academy.</p></section>
-<section class="story"><h2>When something goes wrong</h2><ul><li><b>A phone can’t open the page:</b> it left the Wi-Fi, because it has no internet. Switch off mobile data and join again.</li><li><b>Nobody can open it:</b> look at the window where the website runs. It shows the other addresses of this computer.</li><li><b>Running late?</b> Leave out The last voice first, then Exact words.</li></ul></section></main></body></html>"""
+<body class="teacher"><main><h1>The questions</h1><p class="lede">Pick the ones you like and show them with your slides. Only you see this page: the solutions are here.</p>
+<p><a href="/join" target="class">The page with the QR code</a>, for the projector. <b id="here">{here}</b> here now.</p>{out}</main></body></html>"""
 
 
 # ---------------------------------------------------------------- answers
@@ -328,7 +320,7 @@ def addresses():
 
 
 if __name__ == "__main__":
-    ask = argparse.ArgumentParser(description="The website for one hour of web, crypto, forensics and OSINT.")
+    ask = argparse.ArgumentParser(description="Fourteen questions of web, crypto, forensics and OSINT, for a class.")
     ask.add_argument("--port", type=int, default=8080)
     ask.add_argument("--address", help="the address of this computer in the Wi-Fi, if the guess is wrong")
     ask = ask.parse_args()
@@ -343,7 +335,7 @@ if __name__ == "__main__":
 
   Projector:  {ADDRESS}/join      (QR code for the class)
   Students:   {ADDRESS}
-  You only:   {ADDRESS}/teacher/{CODE}      (your notes and all the solutions)
+  You only:   {ADDRESS}/teacher/{CODE}      (all the solutions)
 """, flush=True)
     if len(ips) > 1:
         print("  Does it not open? This computer has other addresses too: " + ", ".join(ips[1:]) + "\n  Start again with: python3 start.py --address ADDRESS\n", flush=True)

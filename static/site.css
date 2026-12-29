@@ -24,7 +24,7 @@ pre{margin:0 0 .9em;padding:.7em .9em;background:#000a;font-size:.95rem;line-hei
 .dots{display:flex;flex-wrap:wrap;gap:6px 22px;list-style:none;margin:0;padding:0}
 .dots li{display:flex;align-items:center;gap:5px;color:var(--dim);font-size:.98rem} .dots li.now{color:var(--bone)} .dots span{margin-right:4px}
 .dots a{width:17px;height:24px;border:2px solid var(--lead);box-shadow:0 0 0 1px var(--came);background:#1c2a1d;transition:background .2s,box-shadow .2s}
-.dots a i{position:absolute;clip-path:inset(50%)} .dots a.extra{height:15px}
+.dots a i{position:absolute;clip-path:inset(50%)}
 .dots a.done{background:var(--glass);box-shadow:0 0 0 1px var(--lit),0 0 12px #5cc87899} .dots a.now{box-shadow:0 0 0 2px var(--lit)} .dots a:hover{background:#4f8f3c}
 main{flex:1;width:100%;padding:12px var(--gut) 40px}
 footer{padding:16px var(--gut) 20px;color:var(--dim);font-size:.9rem;border-top:1px solid #4a513688} footer p{margin:0 0 .2em}
@@ -47,7 +47,7 @@ input:focus,textarea:focus{outline:2px solid var(--lit);outline-offset:0}
 @keyframes float{from{translate:0 -6px}to{translate:0 10px}}
 .cases{background:#0a0c07e0;margin:0 calc(-1*var(--gut));padding:10px var(--gut) 30px}
 .case{display:grid;grid-template-columns:104px minmax(0,1fr) minmax(0,1.15fr);gap:8px 30px;align-items:center;padding:24px 0;border-top:1px solid #4a513699} .case:first-child{border:0}
-.case p{margin:0;max-width:26em} .case ol{list-style:none;margin:0;padding:0} .case li{padding:.16em 0} .case li span{color:var(--dim)} .case li a{font-size:1.2rem} .case em{color:var(--came)}
+.case p{margin:0;max-width:26em} .case ol{list-style:none;margin:0;padding:0} .case li{padding:.16em 0} .case li span{color:var(--dim)} .case li a{font-size:1.2rem}
 .case li.done a{color:var(--glass)} .case li.done::after{content:' solved';color:var(--glass);font-size:.9rem}
 
 /* an exercise: the letter and the room */
@@ -56,7 +56,7 @@ input:focus,textarea:focus{outline:2px solid var(--lit);outline-offset:0}
 .letter{color:var(--ink);background:linear-gradient(#0000 49.6%,#0f1f1426 50%,#0000 52%),radial-gradient(120% 90% at 30% 10%,#d5dec6,var(--paper) 60%,#a5b394);padding:22px 24px 12px;box-shadow:0 14px 34px #0009;font-size:1.13rem}
 .letter code{background:#12261a1f;color:#0d3a1c} .letter summary{cursor:pointer;color:#1c5a2c;text-decoration:underline;text-underline-offset:3px;padding:.2em 0} .letter details p{margin:.4em 0 .8em}
 .letter :focus-visible{outline-color:var(--red)} .letter .count{font-size:.98rem;color:#33503c;border-top:1px solid #12261a40;padding-top:.6em;margin:.7em 0 .3em}
-#steps{border-top:1px solid #12261a40;margin-top:.8em;padding-top:.8em} #steps h2{font-size:1.6rem} #steps li,.plan li{margin:0 0 .35em}
+#steps{border-top:1px solid #12261a40;margin-top:.8em;padding-top:.8em} #steps h2{font-size:1.6rem} #steps li{margin:0 0 .35em}
 .room{min-width:0}
 .said{padding:.65em .9em;background:#0009;border-left:4px solid var(--came)}
 .asks{margin:0 0 .3em;color:var(--dim)} .sql{font-size:1.05rem} .sql mark{background:#cfdd5533;color:var(--lit);box-shadow:0 0 0 1px #cfdd5566} .sql .off{color:#7d8069;text-decoration:line-through}
@@ -89,12 +89,12 @@ input:focus,textarea:focus{outline:2px solid var(--lit);outline-offset:0}
 .frame{border:4px solid var(--lead);box-shadow:0 0 0 1px var(--came);background:#d9dccd} .frame p{margin:0;display:flex;gap:8px;padding:6px 8px;align-items:center} .frame button{font:inherit;border:0;background:#fff;color:#222;width:40px;height:32px;cursor:pointer} .frame span{flex:1;background:#fff;color:#333;padding:.25em .8em;font-size:.98rem;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .frame iframe{display:block;width:100%;height:min(480px,62vh);border:0;background:#fff}
 
-/* the projector's page, and the teacher's */
+/* the projector's page, and the teacher's questions */
 .join main{display:flex;align-items:center;justify-content:center;gap:clamp(24px,6vw,110px);flex-wrap:wrap} .join h1{font-size:clamp(4rem,9vw,8rem)} .join li{font-size:1.5rem} .join .address{font-variant-numeric:lining-nums;font-size:clamp(2rem,4.6vw,4rem);line-height:1;color:var(--lit);margin:.2em 0 .4em;overflow-wrap:anywhere} .join .small{font-size:1.4rem}
 #qr{background:#fff;padding:18px;width:min(440px,84vw)} #qr svg{display:block;width:100%;height:auto}
-.teacher main{max-width:900px;margin:0 auto} .clock{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px 24px;flex-wrap:wrap;padding:10px var(--gut);background:#0a0c07f5;border-bottom:1px solid var(--came)} .clock p{margin:0} .clock p:first-child{flex:1 1 220px;font-size:1.25rem} .clock b{color:var(--lit)} .clock .btn{font-size:1.05rem}
-.plan,.story{padding:16px 0 18px;border-top:1px solid #4a5136} .plan header{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:baseline;margin:0 0 .5em} .plan header>b{color:var(--lit)} .plan h3{font-size:1.8rem;font-weight:500;margin:0;line-height:1} .plan span{color:var(--dim)} .plan ol~*,.plan h2{font-size:1rem} .plan h2{display:none}
-.plan.now{border-left:6px solid var(--lit);padding-left:18px;background:#1c3a2266} .plan [aria-pressed=true]{background:#7b4a14}
+.teacher main{max-width:900px;margin:0 auto;padding-top:26px} .teacher main>h2{margin:1.1em 0 .3em} .teacher #here{color:var(--lit)}
+.question{border-top:1px solid #4a5136} .question summary{cursor:pointer;padding:.7em 0;display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline} .question summary>b{font:500 1.5rem/1.1 Grenze,serif;color:var(--lit)} .question summary span{color:var(--dim)} .question .n{margin-left:auto}
+.question[open]{background:#0a0c07b0;padding:0 18px 18px;margin:0 -18px} .question h2{display:none} .question h3{font-weight:500;font-size:1.45rem;margin:.2em 0 .3em} .question li{margin:0 0 .35em} .question [aria-pressed=true]{background:#7b4a14}
 
 @media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)} .case{grid-template-columns:64px minmax(0,1fr)} .case img{width:64px;height:64px} .case ol{grid-column:1/-1} .dots{gap:6px 14px} .dots li{font-size:.9rem;gap:4px} .dots a{width:15px;height:22px}
  .mask{right:-14vw;top:0;height:52%} .hero{align-items:flex-end;padding-bottom:26px} .hero h1{text-shadow:0 2px 20px #000,0 0 60px #000} .home::before{background:linear-gradient(#0a0c0740,#0a0c07d9 70%,#0a0c07),url(/static/hall.webp) 78% 100%/cover}

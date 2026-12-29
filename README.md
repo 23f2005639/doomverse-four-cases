@@ -1,6 +1,6 @@
 # Four Cases
 
-One hour of hacking for beginners: **web, crypto, forensics and OSINT**. You teach it, and everybody tries it on their own phone or laptop. No login, no internet, nothing to install.
+Fourteen hacking questions for beginners: **web, crypto, forensics and OSINT**. Pick the ones you like, show them with your slides, and everybody tries them on their own phone or laptop. No login, no internet, nothing to install.
 
 ![The home page. Every solved exercise brings back a piece of Doom's mask.](readme.webp)
 
@@ -22,7 +22,7 @@ It prints three addresses:
 |---|---|
 | `…:8080/join` | The projector. A big QR code for the class. |
 | `…:8080` | The students. |
-| `…:8080/teacher/…` | **Only you.** What to say, all the solutions, and a clock. Open it on your phone. |
+| `…:8080/teacher/…` | **Only you.** All the questions with their solutions. Open it on your phone. |
 
 `Ctrl + C` stops it. Only trying it alone? Open `http://localhost:8080`.
 
@@ -31,30 +31,30 @@ It prints three addresses:
 1. Connect your laptop to the router, by cable or Wi-Fi. The router needs no internet.
 2. Run `python3 start.py`. Leave the window open, the lid open and the charger in.
 3. Put the `/join` page on the projector. Students join the **same Wi-Fi** and scan the code.
-4. For each exercise: tell the story, let them try, then show it on the big screen.
+4. Open the question you want to show. Let them try it, then solve it on the big screen.
 
-On your teacher page, **Show the steps to everybody** puts the solution on every screen, for those who are stuck. You also see how many have solved it.
+On your teacher page, **Show the solution to everybody** puts it on every screen, for those who are stuck. You also see how many have solved it.
 
-## The hour
+## The questions
 
-| Minutes | Exercise | What it teaches |
+| Topic | Question | What it shows |
 |---|---|---|
-| 0 to 3 | Opening | Look longer than the others. And always ask first. |
-| 3 to 7 | Doom's scroll | IDOR: change a number in the address |
-| 7 to 12 | The hidden citizen | SQL injection |
-| 12 to 15 | Your name as code | XSS |
-| 15 to 21 | I forgot Doom's password | A reset link that is only the email in Base64 |
-| 21 to 26 | The man in the middle | Change the website's answer from `false` to `true` |
-| 26 to 29 | The last voice | Prompt injection |
-| 29 to 32 | Which one is it? | Encoding, cipher or hash |
-| 32 to 36 | The shift Doom forgot | Caesar cipher |
-| 36 to 41 | The Doombot's brain | `file`, `strings`, `grep` |
-| 41 to 45 | After the end | Text hidden behind a picture |
-| 45 to 48 | Exact words | Searching well |
-| 48 to 54 | Photo info | What a photo tells about you |
-| 54 to 57 | Closing | The first move in all four topics |
+| Web | Doom’s scroll | IDOR |
+| Web | The hidden citizen | SQL injection |
+| Web | Your name as code | XSS |
+| Web | I forgot Doom’s password | Broken password reset: the link is only the email in Base64 |
+| Web | The man in the middle | Changing the answer: `false` becomes `true` on the way |
+| Web | The last voice | Prompt injection |
+| Web | The helmet shop | Trusting the browser |
+| Crypto | Which one is it? | Encoding, cipher or hash |
+| Crypto | The shift Doom forgot | Caesar cipher |
+| Crypto | Guess and compare | Hash cracking |
+| Forensics | The Doombot’s brain | Text inside a program: `file`, `strings`, `grep` |
+| Forensics | After the end | Text hidden behind a picture |
+| OSINT | Exact words | Searching well |
+| OSINT | Photo info | What a photo tells |
 
-For the fast ones: **The helmet shop** and **Guess and compare**. Running late? Leave out The last voice, then Exact words.
+Use them in any order. You don't need all of them.
 
 ## With Burp Suite
 
@@ -71,7 +71,7 @@ The man in the middle has its own middleman on the page, so phones can play too.
 
 ## What is inside
 
-`exercises.py` has every text, solution and minute: change it there. `rooms.py` has the rooms with the mistakes left in on purpose. `start.py` is the server. `python3 test.py` plays every exercise and checks the rest.
+`exercises.py` has every question and solution: change them there. `rooms.py` has the rooms with the mistakes left in on purpose. `start.py` is the server. `python3 test.py` plays every question and checks the rest.
 
 The mistakes can't hurt your computer: no command is run, no file is opened by name, and the database can only be read. Still, use it in your classroom, not on the internet.
 

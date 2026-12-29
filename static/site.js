@@ -122,20 +122,8 @@ if (net) {
 const qr = $("#qr");
 if (qr && window.qrcode) { const q = qrcode(0, "M"); q.addData(qr.dataset.text); q.make(); qr.innerHTML = q.createSvgTag({ cellSize: 8, margin: 0, scalable: true }); }
 
-// the teacher's clock and buttons
-const begin = $("#start");
-if (begin) {
-  const plans = $$(".plan[data-to]").filter(p => p.dataset.to); let now = null;
-  const tick = () => {
-    const from = +localStorage.hour || 0, min = from ? Math.floor((Date.now() - from) / 60000) : -1; begin.textContent = from ? "Start again" : "Start the hour";
-    $("#minute").textContent = from ? `Minute ${min}` : "Not started"; const here = plans.find(p => min >= +p.dataset.from && min < +p.dataset.to);
-    $("#should").textContent = from ? here ? `now: ${$("h3", here).textContent}, until ${here.dataset.to}` : "The plan is over. Well done." : "";
-    if (here !== now) { now?.classList.remove("now"); here?.classList.add("now"); now = here; }
-  };
-  begin.onclick = () => { if (!localStorage.hour || confirm("Start the clock again at 0?")) { localStorage.hour = Date.now(); tick(); } };
-  $$("[data-show]").forEach(b => b.onclick = async () => { const { shown } = await post("/teacher", { show: b.dataset.show }); b.setAttribute("aria-pressed", shown); b.textContent = shown ? "Hide the steps again" : "Show the steps to everybody"; });
-  tick(); setInterval(tick, 5000);
-}
+// the teacher's buttons
+$$("[data-show]").forEach(b => b.onclick = async () => { const { shown } = await post("/teacher", { show: b.dataset.show }); b.setAttribute("aria-pressed", shown); b.textContent = shown ? "Hide the solution again" : "Show the solution to everybody"; });
 
 // on a phone the answer of the room stands below the letter: go there
 if (!$(".won") && innerWidth < 861 && $(".room :is(.said:not([hidden]),.cry,.scroll,.chat,.mail)")) $(".room").scrollIntoView();
