@@ -133,10 +133,11 @@ def steps(slug):
 
 
 def join(r):
-    """For the projector: the address, big, and a QR code for phones."""
+    """For the projector: the address, big, and a QR code for phones. It is the address with which the page was opened, because that one works."""
+    here = ADDRESS if r.host.startswith(("localhost", "127.")) else f"http://{r.host}"
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Come in · Four Cases</title><link rel="stylesheet" href="/static/site.css">
 <script src="/static/qrcode.js"></script><script src="/static/site.js" defer></script></head><body class="join"><main><div><h1>Come in.</h1><ol><li>Join the Wi-Fi of the class.</li><li>Phone says “no internet”? Stay connected. That is right.</li><li>Scan this, or type:</li></ol>
-<p class="address">{esc(ADDRESS)}</p><p class="small"><b id="here">0</b> here now</p></div><div id="qr" data-text="{esc(ADDRESS)}"></div></main></body></html>"""
+<p class="address">{esc(here)}</p><p class="small"><b id="here">0</b> here now</p></div><div id="qr" data-text="{esc(here)}"></div></main></body></html>"""
 
 
 def teacher(r):
@@ -304,8 +305,18 @@ class Server(ThreadingHTTPServer):
             super().handle_error(request, client_address)
 
 
+def router_answers(ip):
+    """Is there a router at the .1 of this address's network?"""
+    try:
+        socket.create_connection((ip.rsplit(".", 1)[0] + ".1", 80), .7).close()
+        return True
+    except OSError:
+        return False
+
+
 def addresses():
-    """The addresses of this computer in its networks. Nothing is sent: connecting a UDP socket only asks which way it would go."""
+    """The addresses of this computer in its networks, best first: the one whose router answers. Connecting a UDP socket sends
+    nothing, it only asks which way it would go."""
     found = []
     for target in ("192.168.29.1", "192.168.0.1", "192.168.1.1", "10.255.255.255", "172.16.0.1", "8.8.8.8", "192.168.43.1", "192.168.137.1"):
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
@@ -316,7 +327,9 @@ def addresses():
                 continue
         if ip not in found and not ip.startswith("127.") and not re.match(r"100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.", ip):
             found.append(ip)
-    return sorted(found, key=lambda ip: not ip.startswith("192.168.")) or ["127.0.0.1"]
+    if len(found) < 2:
+        return found or ["127.0.0.1"]
+    return sorted(found, key=lambda ip: (not router_answers(ip), not ip.startswith("192.168.")))
 
 
 if __name__ == "__main__":

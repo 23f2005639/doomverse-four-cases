@@ -108,6 +108,25 @@ a.ask("/census?name=" + quote("' UNION SELECT 1, 2, count(*) FROM citizens a, ci
 test("a slow question to the database is stopped", time.time() - slow < 2)
 
 
+class TwoNetworks:  # a computer with an address in both networks, like the laptop of the class
+    def __init__(self, *_): pass
+    def __enter__(self): return self
+    def __exit__(self, *_): pass
+    def connect(self, where): self.to = where[0]
+    def getsockname(self): return ("192.168.0.50" if self.to.startswith("192.168.0.") else "192.168.29.250", 0)
+
+
+keep = start.socket.socket
+picked = []
+for router in ("192.168.0.1", "192.168.29.1", "nobody"):
+    start.socket.socket = TwoNetworks
+    start.router_answers = lambda ip, r=router: ip.rsplit(".", 1)[0] + ".1" == r
+    picked.append(start.addresses()[0])
+start.socket.socket = keep
+test("it takes the address of the router that is really there", picked == ["192.168.0.50", "192.168.29.250", "192.168.29.250"])
+test("the QR code shows the address that was used", 'data-text="http://192.168.0.50:8080"' in a.ask("/join", head={"Host": "192.168.0.50:8080"})[1])
+
+
 def visit(i):
     s, worst = Student(), 0
     for p in ("/", "/vault?id=1", "/census?name=" + quote("' OR 1=1 --"), "/state?n=vault", "/static/hall.webp", "/net?q=pavel"):

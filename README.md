@@ -28,8 +28,9 @@ It prints three addresses:
 
 ## In the classroom
 
-1. Connect your laptop to the router, by cable or Wi-Fi. The router needs no internet.
-2. Run `python3 start.py`. Leave the window open, the lid open and the charger in.
+1. Connect your laptop to the router: by cable into a **LAN** port (not the one called WAN or Internet), or by Wi-Fi. The router needs no internet, but it must be in its normal *router mode*, not in *access point mode*.
+   Connect first, then start the website.
+2. Run `python3 start.py`. It finds the right address by itself. Leave the window open, the lid open and the charger in.
 3. Put the `/join` page on the projector. Students join the **same Wi-Fi** and scan the code.
 4. Open the question you want to show. Let them try it, then solve it on the big screen.
 
